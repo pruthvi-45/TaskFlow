@@ -1,41 +1,42 @@
+
 import axios from "axios";
 
-const API = axios.create({
+const api = axios.create({
   baseURL: "http://localhost:5000/api",
+  timeout: 10000,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
-// Attach JWT token to requests
-API.interceptors.request.use((config) => {
-  const token = localStorage.getItem("taskflow_token");
+// Attach JWT token to every request
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("taskflow_token");
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
 
-  return config;
-});
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-// Handle expired or invalid JWT tokens
-API.interceptors.response.use(
+// Handle expired or invalid tokens
+api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const status = error.response?.status;
     const requestUrl = error.config?.url || "";
 
-    const isLoginOrRegisterRequest =
-      requestUrl.includes("/auth/login") ||
-      requestUrl.includes("/auth/register");
-
-    if (status === 401 && !isLoginOrRegisterRequest) {
-      const token = localStorage.getItem("taskflow_token");
-
-      if (token) {
-        localStorage.removeItem("taskflow_token");
-
-        window.dispatchEvent(
-          new Event("taskflow:unauthorized")
-        );
-      }
+    if (
+      error.response?.status === 401 &&
+      !requestUrl.includes("/auth/login") &&
+      !requestUrl.includes("/auth/register") &&
+      localStorage.getItem("taskflow_token")
+    ) {
+      localStorage.removeItem("taskflow_token");
+      window.dispatchEvent(new Event("taskflow:unauthorized"));
     }
 
     return Promise.reject(error);
@@ -43,29 +44,33 @@ API.interceptors.response.use(
 );
 
 // Authentication APIs
-export const registerUser = (userData) =>
-  API.post("/auth/register", userData);
+export const registerUser = (data) =>
+  api.post("/auth/register", data);
 
-export const loginUser = (userData) =>
-  API.post("/auth/login", userData);
+export const loginUser = (data) =>
+  api.post("/auth/login", data);
 
 export const getCurrentUser = () =>
-  API.get("/auth/me");
+  api.get("/auth/me");
+
+// Profile API
+export const updateProfile = (data) =>
+  api.put("/auth/profile", data);
 
 // Task APIs
 export const getTasks = () =>
-  API.get("/tasks");
+  api.get("/tasks");
 
-export const createTask = (taskData) =>
-  API.post("/tasks", taskData);
+export const createTask = (data) =>
+  api.post("/tasks", data);
 
-export const updateTask = (id, taskData) =>
-  API.put(`/tasks/${id}`, taskData);
+export const updateTask = (id, data) =>
+  api.put(`/tasks/${id}`, data);
 
 export const deleteTask = (id) =>
-  API.delete(`/tasks/${id}`);
+  api.delete(`/tasks/${id}`);
 
 export const getTaskStats = () =>
-  API.get("/tasks/stats");
+  api.get("/tasks/stats");
 
-export default API;
+export default api;

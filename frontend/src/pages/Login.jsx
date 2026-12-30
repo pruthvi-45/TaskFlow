@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { loginUser } from "../services/api";
 
-function Login({ onLogin }) {
+function Login({ onLogin, onShowRegister }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -71,6 +71,17 @@ function Login({ onLogin }) {
         >
           {loading ? "Signing in..." : "Sign In"}
         </button>
+
+        <p className="text-center text-sm text-slate-600">
+          Don't have an account?{" "}
+          <button
+            type="button"
+            onClick={onShowRegister}
+            className="text-blue-600 font-semibold hover:underline"
+          >
+            Create Account
+          </button>
+        </p>
       </form>
     </div>
   );
