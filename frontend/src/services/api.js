@@ -1,8 +1,7 @@
-
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000/api"
+  baseURL: "http://localhost:5000/api",
 });
 
 // Attach JWT token to requests
@@ -15,6 +14,33 @@ API.interceptors.request.use((config) => {
 
   return config;
 });
+
+// Handle expired or invalid JWT tokens
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const requestUrl = error.config?.url || "";
+
+    const isLoginOrRegisterRequest =
+      requestUrl.includes("/auth/login") ||
+      requestUrl.includes("/auth/register");
+
+    if (status === 401 && !isLoginOrRegisterRequest) {
+      const token = localStorage.getItem("taskflow_token");
+
+      if (token) {
+        localStorage.removeItem("taskflow_token");
+
+        window.dispatchEvent(
+          new Event("taskflow:unauthorized")
+        );
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 // Authentication APIs
 export const registerUser = (userData) =>
@@ -41,7 +67,5 @@ export const deleteTask = (id) =>
 
 export const getTaskStats = () =>
   API.get("/tasks/stats");
-
-
 
 export default API;

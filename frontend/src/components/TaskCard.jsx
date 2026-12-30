@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Trash2, Pencil, Check, X } from "lucide-react";
 import { updateTask } from "../services/api";
 
@@ -15,6 +15,23 @@ export default function TaskCard({ task, onDelete, onUpdate }) {
     priority: task.priority || "Medium",
     dueDate: task.dueDateInput || ""
   });
+
+  // Keep edit form synchronized with the latest task data
+  useEffect(() => {
+    setFormData({
+      title: task.title || "",
+      description: task.description || "",
+      status: task.status || "Pending",
+      priority: task.priority || "Medium",
+      dueDate: task.dueDateInput || ""
+    });
+  }, [
+    task.title,
+    task.description,
+    task.status,
+    task.priority,
+    task.dueDateInput
+  ]);
 
   const priorityColors = {
     High: "bg-red-100 text-red-600",
@@ -149,7 +166,11 @@ export default function TaskCard({ task, onDelete, onUpdate }) {
               </p>
             </div>
 
-            <span className={`text-xs px-3 py-1 rounded-full ${priorityColors[task.priority] || priorityColors.Medium}`}>
+            <span
+              className={`text-xs px-3 py-1 rounded-full ${
+                priorityColors[task.priority] || priorityColors.Medium
+              }`}
+            >
               {task.priority}
             </span>
           </div>
@@ -186,7 +207,9 @@ export default function TaskCard({ task, onDelete, onUpdate }) {
 
             <button
               onClick={() => {
-                if (window.confirm("Are you sure you want to delete this task?")) {
+                if (
+                  window.confirm("Are you sure you want to delete this task?")
+                ) {
                   onDelete(task._id);
                 }
               }}

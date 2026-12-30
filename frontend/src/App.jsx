@@ -9,6 +9,18 @@ function App() {
   const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
+    // Handle expired or invalid login tokens
+    const handleUnauthorized = () => {
+      localStorage.removeItem("taskflow_token");
+      setUser(null);
+    };
+
+    window.addEventListener(
+      "taskflow:unauthorized",
+      handleUnauthorized
+    );
+
+    // Check whether the user is already logged in
     const checkLogin = async () => {
       const token = localStorage.getItem("taskflow_token");
 
@@ -29,6 +41,14 @@ function App() {
     };
 
     checkLogin();
+
+    // Clean up the event listener
+    return () => {
+      window.removeEventListener(
+        "taskflow:unauthorized",
+        handleUnauthorized
+      );
+    };
   }, []);
 
   const handleLogout = () => {
