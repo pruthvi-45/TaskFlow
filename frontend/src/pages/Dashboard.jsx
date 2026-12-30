@@ -20,7 +20,7 @@ import {
   deleteTask
 } from "../services/api";
 
-export default function Dashboard() {
+export default function Dashboard({ user, onLogout }) {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,9 +36,15 @@ export default function Dashboard() {
     dueDate: ""
   });
 
+  // Format task dates while preserving the original date for editing.
   const formatTask = (task) => ({
     ...task,
     id: task._id,
+
+    dueDateInput: task.dueDate
+      ? new Date(task.dueDate).toISOString().slice(0, 10)
+      : "",
+
     dueDate: task.dueDate
       ? new Date(task.dueDate).toLocaleDateString()
       : "No due date"
@@ -137,7 +143,7 @@ export default function Dashboard() {
   return (
     <div className="flex min-h-screen bg-slate-50">
 
-      <Sidebar />
+      <Sidebar onLogout={onLogout} />
 
       <main className="flex-1 p-8">
 
@@ -156,7 +162,7 @@ export default function Dashboard() {
           <StatCard
             title="Pending Tasks"
             count={tasks.filter(
-              task => task.status === "Pending"
+              (task) => task.status === "Pending"
             ).length.toString()}
             icon={<Clock />}
             color="bg-yellow-100 text-yellow-600"
@@ -165,7 +171,7 @@ export default function Dashboard() {
           <StatCard
             title="Completed Tasks"
             count={tasks.filter(
-              task => task.status === "Completed"
+              (task) => task.status === "Completed"
             ).length.toString()}
             icon={<CheckCircle />}
             color="bg-green-100 text-green-600"
@@ -174,7 +180,7 @@ export default function Dashboard() {
           <StatCard
             title="In Progress"
             count={tasks.filter(
-              task => task.status === "In Progress"
+              (task) => task.status === "In Progress"
             ).length.toString()}
             icon={<Activity />}
             color="bg-purple-100 text-purple-600"
